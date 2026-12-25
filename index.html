@@ -55,7 +55,8 @@ header,#login{position:relative;overflow:hidden}header{padding-top:84px;padding-
 .fio .flag{width:5%;height:28px;background:var(--q);clip-path:polygon(0 0,100% 0,50% 100%);animation:none}
 .fio .pend{width:20px;height:32px;animation:none}.fio .pend:nth-child(even){height:54px}
 @keyframes boia{to{translate:0 -12px}}@keyframes pisca{to{opacity:.35}}
-.box,.lg{position:relative}.box::before,.lg::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:12px;background:var(--cap);pointer-events:none}
+.box,.lg{position:relative}.box::before,.lg::before{content:"";position:absolute;left:-3px;right:-3px;top:-30px;height:44px;background:var(--cap);pointer-events:none;image-rendering:pixelated}
+.box,.lg{margin-top:30px!important}
 h2::after{content:"";display:inline-block;width:30px;height:30px;margin-left:12px;vertical-align:-4px;background:var(--ic) center/contain no-repeat}
 ::selection{background:var(--ac);color:#000}
 @media(max-width:600px){:root{--px:4px}}@media(prefers-reduced-motion:reduce){#chuva{display:none}.cena img,.fio i{animation:none!important}}
@@ -167,6 +168,21 @@ const brilho=(x,y)=>`<path fill="#8cc2ff" d="M${x} ${y-4}l1 3 3 1-3 1-1 3-1-3-3-
 const neve=(base,gelo='')=>svgUrl('0 0 240 36',`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#b4d3ff"/></linearGradient>${gelo}<path fill="url(#g)" d="${NEVE_TOPO}${base}"/><path fill="none" stroke="#c6defd" stroke-width="2" stroke-linecap="round" d="M9 13q14 5 28 0M57 12q18 6 34-1M142 13q19 6 38 0M196 12q10 4 20 0"/>${brilho(30,11)}${brilho(104,13)}${brilho(166,9)}`);
 const NEVE_CHAO=neve('V36H0Z')+' 0 0/240px 100% repeat-x';
 const FLOCO=svgUrl('0 0 24 24','<g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">'+[0,60,120].map(a=>`<path transform="rotate(${a} 12 12)" d="M12 2v20M9 3l3 3 3-3M9 21l3-3 3 3"/>`).join('')+'</g>');
+Object.assign(TEMA_SPR,{azevinho:'.gg...gg./gggg.gggg/.ggggggg./..ggrgg../...rrr...',relogio:'..yyyyy../.ywwkwwy./ywwwkwwwy/ywwwkwwwy/ywwwkkwwy/ywwwwwwwy/.ywwwwwy./..yyyyy..',carta:'wwwwwwwww/wswwwwwsw/wwswrwsww/wwwrrrwww/wwwwrwwww/wwwwwwwww'});
+/* enfeite da direita, da esquerda e faixa na borda de cada caixa */
+const enfeite=(d,e,faixa)=>`url("${temaSvg(d)}") right 16px top 0/auto 30px no-repeat,url("${temaSvg(e)}") left 16px top 0/auto 30px no-repeat,${faixa}`,
+reta=(g,y,a)=>`${g} 0 ${y}px/100% ${a}px no-repeat`,
+listra=c=>reta(`linear-gradient(${c},${c})`,28,3);
+const TEMA_CAP={
+padrao:enfeite('cristal','cristal',reta('linear-gradient(90deg,#0000,#d27bff,#56c8ff,#d27bff,#0000)',27,4)),
+natal:enfeite('presente','azevinho',reta('repeating-linear-gradient(45deg,#e63946 0 7px,#fff 7px 14px)',26,8)),
+anonovo:enfeite('relogio','taca',reta('repeating-linear-gradient(90deg,#ffd75e 0 18px,#fff 18px 22px,#ffd75e 22px 30px,#0000 30px 36px)',26,6)),
+carnaval:enfeite('mascara','pandeiro',reta('repeating-linear-gradient(90deg,#ffcf3f 0 8px,#0000 8px 12px,#3ff0c5 12px 20px,#0000 20px 24px,#ff4fa3 24px 32px,#0000 32px 36px)',26,8)),
+pascoa:enfeite('coelho','ovo','conic-gradient(from 160deg at 50% 0,#6fcf6f 40deg,#0000 0) 0 20px/10px 12px repeat-x,'+listra('#6fcf6f')),
+namorados:enfeite('carta','rosa',`url("${temaSvg('coracao')}") 0 23px/22px 12px repeat-x`),
+junina:enfeite('fogueira','milho',['#e63946','#ffd23f','#3fae5a','#4f9dff'].map((c,i)=>`conic-gradient(from -30deg at 50% 100%,${c} 60deg,#0000 0) ${i*16}px 29px/64px 14px repeat-x`).join()+','+listra('#fff')),
+halloween:enfeite('abobora','fantasma',reta('repeating-linear-gradient(90deg,#0000 0 9px,#ff8c1a 9px 12px)',23,12)+','+listra('#ff8c1a')),
+criancas:enfeite('pipa','balao','radial-gradient(circle at 6px 6px,#fff 3px,#0000 4px) 0 20px/12px 8px repeat-x,'+reta('repeating-linear-gradient(90deg,#ff6b6b 0 24px,#ffd23f 24px 48px,#4f9dff 48px 72px,#3fae5a 72px 96px)',27,9))};
 /* cena, chão, enfeite, pendente, cores, movimento, sprite que voa, fundo, topo das caixas */
 const TEMA_DEC={
 padrao:[['cristal','cristal','cristal','cristal','cristal'],'#2a1650','luz','',['#d27bff','#56c8ff'],'sobe','cristal',temaPontos('#d27bff22',56),temaListras('#d27bff','#56c8ff')],
@@ -181,7 +197,7 @@ criancas:[['balao','pipa','presente','pipa','balao'],'#3fae5a','flag','',['#ffd2
 let atual;function tema(escolha='auto'){const k=escolha==='auto'?porData():escolha;try{localStorage.setItem('arcanum_tema',escolha)}catch(e){}if(k===atual)return;atual=k;const r=document.documentElement,v=TEMAS[k],[cena,chao,fio,pend,cores,mov,voa,pad,cap]=TEMA_DEC[k]||TEMA_DEC.padrao;
 document.querySelectorAll('#chuva,.cena,.fio').forEach(e=>e.remove());$('festa').textContent=v?v[1]:'';
 if(v){r.dataset.tema=k;['f','c','l','d','e','tint'].forEach((n,i)=>r.style.setProperty('--'+n,v[i+3]))}else delete r.dataset.tema;
-Object.entries({monte:NEVE_CHAO,chao,pad,cap,ic:`url("${temaSvg(cena[1])}")`}).forEach(([n,x])=>r.style.setProperty('--'+n,x));
+Object.entries({monte:NEVE_CHAO,chao,pad,cap:TEMA_CAP[k]||TEMA_CAP.padrao,ic:`url("${temaSvg(cena[1])}")`}).forEach(([n,x])=>r.style.setProperty('--'+n,x));
 const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;e.setAttribute('aria-hidden','true');return e};
 for(const casa of [document.querySelector('header'),$('login')]){const f=el('div','fio'),c=el('div','cena');
 for(let i=0;i<14;i++){const x=el('i',fio);x.style.setProperty('--q',cores[i%cores.length]);if(pend)x.style.background=`url("${temaSvg(pend)}") bottom/contain no-repeat,linear-gradient(#fff6,#fff6) top/2px calc(100% - 14px) no-repeat`;f.append(x)}
