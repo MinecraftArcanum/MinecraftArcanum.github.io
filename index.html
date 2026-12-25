@@ -43,8 +43,22 @@ input[type=checkbox]{width:auto;margin-right:8px}#lista button{background:#b3263
 :root[data-tema] header,:root[data-tema] #login{background-color:var(--tint);background-blend-mode:luminosity}
 :root[data-tema] .btn{background:var(--tint);border-color:var(--d) var(--l) var(--l) var(--d)}:root[data-tema] .lg{background:var(--c);border-color:var(--d)}
 :root[data-tema] nav{border-image:repeating-linear-gradient(90deg,var(--d) 0 16px,var(--e) 16px 32px) 0 0 4 0;border-bottom:4px solid}
-#chuva{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}#chuva span{position:absolute;top:-40px;font-size:22px;opacity:.8;animation:cai linear infinite}
-@keyframes cai{to{transform:translate(30px,110vh) rotate(300deg)}}@media(prefers-reduced-motion:reduce){#chuva{display:none}}
+#chuva{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}#chuva>*{position:absolute;width:var(--t);height:var(--t);opacity:.85;animation:cai linear infinite}
+#chuva .sobe{top:auto;bottom:-40px;animation-name:sobe}#chuva .voa{left:-40px;animation-name:voa}#chuva .estoura{animation-name:estoura;animation-timing-function:ease-out}
+@keyframes cai{from{translate:0 -40px}to{translate:30px 110vh;rotate:300deg}}@keyframes sobe{to{translate:25px -115vh}}@keyframes voa{50%{translate:55vw -50px}to{translate:110vw 20px}}@keyframes estoura{0%{scale:0;opacity:1}40%,100%{scale:2.4;opacity:0}}
+:root{--px:6px}body{background:var(--pad,none),var(--bg)}
+header,#login{position:relative;overflow:hidden}header{padding-top:84px;padding-bottom:104px}#login{padding-bottom:104px}
+.cena,.fio{position:absolute;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.cena{bottom:0;align-items:flex-end;border-bottom:16px solid var(--chao);box-shadow:inset 0 -4px 0 #0004}.cena img{width:auto;image-rendering:pixelated}.cena .f{animation:boia 3s ease-in-out infinite alternate}
+.fio{top:0;align-items:flex-start;border-top:3px solid #fff5}.fio i{flex:0 0 auto;animation:pisca 1.6s steps(2) infinite}.fio i:nth-child(even){animation-delay:-.8s}
+.fio .luz{width:10px;height:15px;margin-top:4px;background:var(--q);box-shadow:0 0 12px 3px var(--q)}.fio .luz:nth-child(even){margin-top:14px}
+.fio .flag{width:5%;height:28px;background:var(--q);clip-path:polygon(0 0,100% 0,50% 100%);animation:none}
+.fio .pend{width:20px;height:32px;animation:none}.fio .pend:nth-child(even){height:54px}
+@keyframes boia{to{translate:0 -12px}}@keyframes pisca{to{opacity:.35}}
+.box,.lg{position:relative}.box::before,.lg::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:12px;background:var(--cap);pointer-events:none}
+h2::after{content:"";display:inline-block;width:30px;height:30px;margin-left:12px;vertical-align:-4px;background:var(--ic) center/contain no-repeat}
+::selection{background:var(--ac);color:#000}
+@media(max-width:600px){:root{--px:4px}}@media(prefers-reduced-motion:reduce){#chuva{display:none}.cena img,.fio i{animation:none!important}}
 .av{width:96px;height:96px;object-fit:cover;border:3px solid var(--ac);background:var(--line);display:grid;place-items:center;font:700 2.4rem "Pixelify Sans",monospace}
 .gente{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.gente .box{display:grid;justify-items:center;text-align:center;overflow-wrap:anywhere}.gente p{margin:4px 0}
 #barra{position:sticky;bottom:0;background:var(--pan);border-top:3px solid var(--line);padding:10px 18px;text-align:center;z-index:6}</style></head><body><template id="marca"><div id="login"><div class="lg"><h1><img id="llogo" alt="Arcanum SMP"></h1><label>Login<input id="u" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Senha<input id="p" type="text" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><label><input type="checkbox" id="keep">Manter conectado</label><p id="erro" role="alert"></p><button type="button" class="btn" id="ok">Entrar</button><div id="imp" hidden=""><label>Login de admin antigo<input id="iu" autocapitalize="none"></label><label>Senha antiga<input id="is" autocapitalize="none"></label><button type="button" class="btn" id="ib">Importar dados</button></div><p>Sem acesso? <a href="https://discord.gg/3E3dbBscG" target="_blank" rel="noopener">Peça no Discord</a>.</p></div></div>
@@ -130,9 +144,42 @@ criancas:['Dia das Crianças','Feliz Dia das Crianças!',['🎈','🪁','⭐'],'
 const porData=(h=new Date())=>{const y=h.getFullYear(),m=h.getMonth()+1,d=h.getDate(),md=m*100+d;
 const a=y%19,b=Math.floor(y/100),c=y%100,x=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-x-c%4)%7,z=x+l-7*Math.floor((a+11*x+22*l)/451)+114,pas=new Date(y,Math.floor(z/31)-1,z%31+1),dif=Math.round((new Date(y,m-1,d)-pas)/864e5);
 if(md>=1201&&md<=1226)return'natal';if(md>=1227||md<=106)return'anonovo';if(dif>=-51&&dif<=-46)return'carnaval';if(dif>=-7&&dif<=0)return'pascoa';if(md>=601&&md<=612)return'namorados';if(md>=613&&md<=731)return'junina';if(md>=1001&&md<=1012)return'criancas';if(md>=1013&&md<=1031)return'halloween';return'padrao'};
-let atual;function tema(escolha='auto'){const k=escolha==='auto'?porData():escolha;try{localStorage.setItem('arcanum_tema',escolha)}catch(e){}if(k===atual)return;atual=k;const r=document.documentElement,v=TEMAS[k];$('chuva')?.remove();$('festa').textContent=v?v[1]:'';
-if(!v){delete r.dataset.tema;return}r.dataset.tema=k;['f','c','l','d','e','tint'].forEach((n,i)=>r.style.setProperty('--'+n,v[i+3]));
-const q=document.createElement('div');q.id='chuva';q.setAttribute('aria-hidden','true');for(let i=0;i<18;i++){const s=document.createElement('span');s.textContent=v[2][i%v[2].length];s.style.cssText=`left:${(i*37)%100}%;color:#fff;animation-duration:${8+i%7}s;animation-delay:-${(i*13)%14}s`;q.append(s)}document.body.append(q)}
+const TEMA_SPR={arvore:'....y..../...ggg.../..ggrgg../...ggg.../..gyggg../.ggggrgg./..gggyg../.grggggg./ggggygggg/....b..../....b....',
+presente:'.y..y./..yy../rryyrr/rryyrr/yyyyyy/rryyrr/rryyrr',boneco:'..kkk../..kkk../.kkkkk./..wkw../..woo../..rrr../.wwkww./wwwwwww/wwwkwww/.wwwww.',
+fogo:'....y..../.c..y..p./..c.y.p../...c.p.../yyy.w.yyy/...p.c.../..p.y.c../.p..y..c./....y....',taca:'yyyyy/yoooy/.yoy./..w../..w../..w../.www.',
+mascara:'y.........y/.yvvv.vvvy./vv..vvv..vv/vv..v.v..vv/.vvvv.vvvv.',pandeiro:'.ooooo./oyyyyyo/oywwwyo/oyyyyyo/.ooooo.',
+ovo:'..pp../.pppp./.cccc./pppppp/yyyyyy/pppppp/.pppp.',coelho:'.w...w./.wp.pw./.wp.pw./.wwwww./wwkwkww/wwwpwww/.wwwww./wwwwwww/.ww.ww.',flor:'.ppp./ppypp/.ppp./..g../g.g../.gg../..g..',
+coracao:'.rr.rr./rwrrrrr/rrrrrrr/.rrrrr./..rrr../...r...',rosa:'.rrr./rprrr/rrrpr/.rrr./..g../gg.../.ggg./..g..',
+fogueira:'....y..../...yo..../..oyoy.../..oyyoo../.ooyyoro./.roooorr./bbbrrbbbb/.bbbbbbb.',milho:'..y../.yoy./.oyo./gyoyg/ggygg/.ggg./..g..',
+abobora:'....g..../...gg..../.ooooooo./ooyooyooo/oyyyoyyyo/ooooooooo/oyoyoyoyo/.ooyyyoo.',lapide:'.ssss./ssssss/skkkks/ssssss/sskkss/ssssss/ssssss',
+fantasma:'..www../.wwwww./wkwwkww/wwwwwww/wwwkwww/wwwwwww/w.w.w.w',morcego:'v.......v/vv.v.v.vv/vvvvvvvvv/v.vyvyv.v/...vvv...',
+balao:'.rrr./rwrrr/rrrrr/.rrr./..r../..w../.w.../..w..',pipa:'...y.../..yuy../.yuuuy./yuuyuuy/.yuuuy./..yuy../...y.../..w..../.w.....',cristal:'..c../.cwc./cwccv/ccvvv/.cvv./..v..'};
+const TEMA_PAL={w:'#fff',r:'#e63946',g:'#3fae5a',y:'#ffd23f',o:'#ff8c1a',b:'#8a5a2b',p:'#ff8fc7',u:'#2f80ed',v:'#9b5de5',k:'#141414',c:'#5ee6ff',s:'#9a9aad'};
+const temaSvg=n=>{const l=TEMA_SPR[n].split('/');let q='';l.forEach((t,y)=>[...t].forEach((c,x)=>{if(TEMA_PAL[c])q+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${TEMA_PAL[c]}"/>`}));return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l[0].length} ${l.length}" shape-rendering="crispEdges">${q}</svg>`)};
+const temaPontos=(c,t)=>`radial-gradient(${c} 2px,transparent 3px) 0 0/${t}px ${t}px,radial-gradient(${c} 1px,transparent 2px) ${t/2}px ${t/3}px/${t}px ${t}px`,
+temaBaba=c=>`radial-gradient(circle at 9px 0,${c} 9px,transparent 10px) 0 0/18px 12px repeat-x`,
+temaListras=(a,b)=>`repeating-linear-gradient(90deg,${a} 0 12px,${b} 12px 24px) top/100% 6px no-repeat`;
+/* cena, chão, enfeite, pendente, cores, movimento, sprite que voa, fundo, topo das caixas */
+const TEMA_DEC={
+padrao:[['cristal','cristal','cristal','cristal','cristal'],'#2a1650','luz','',['#d27bff','#56c8ff'],'sobe','cristal',temaPontos('#d27bff22',56),temaListras('#d27bff','#56c8ff')],
+natal:[['arvore','presente','boneco','presente','arvore'],'#eef6ff','luz','',['#ff4d4d','#ffd36b','#4dff88','#5ee6ff'],'cai','',temaPontos('#ffffff2b',48),temaBaba('#eef6ff')],
+anonovo:[['fogo','taca','fogo','taca','fogo'],'#34447a','luz','',['#ffd75e','#fff','#8fd3ff'],'estoura','fogo',temaPontos('#ffd75e26',40),temaListras('#ffd75e','#fff')],
+carnaval:[['pandeiro','mascara','pandeiro','mascara','pandeiro'],'#6a2f93','flag','',['#ffcf3f','#3ff0c5','#ff4fa3','#4f9dff'],'cai','mascara',temaPontos('#3ff0c526',34),temaListras('#ffcf3f','#3ff0c5')],
+pascoa:[['flor','ovo','coelho','ovo','flor'],'#4c9a5b','pend','ovo',['#ffb3d1','#a8f0c0','#ffe58a'],'cai','flor',temaPontos('#ffb3d126',52),temaBaba('#a8f0c0')],
+namorados:[['rosa','coracao','rosa','coracao','rosa'],'#7a2a4c','pend','coracao',['#ff6fa5','#ffc2d6'],'sobe','coracao',temaPontos('#ff6fa529',44),temaBaba('#ff6fa5')],
+junina:[['milho','milho','fogueira','milho','milho'],'#76481f','flag','',['#ffb53f','#e63946','#7fd6ff','#3fae5a'],'sobe','balao','repeating-linear-gradient(0deg,#ffb53f0d 0 18px,transparent 18px 36px),repeating-linear-gradient(90deg,#ffb53f0d 0 18px,transparent 18px 36px)',temaListras('#e63946','#fff')],
+halloween:[['lapide','abobora','fantasma','abobora','lapide'],'#2b1a12','pend','morcego',['#ff8c1a','#b6ff5c','#9b5de5'],'voa','morcego','repeating-linear-gradient(45deg,#ffffff07 0 1px,transparent 1px 28px),repeating-linear-gradient(-45deg,#ffffff07 0 1px,transparent 1px 28px)',temaBaba('#ff8c1a')],
+criancas:[['balao','pipa','presente','pipa','balao'],'#3fae5a','flag','',['#ffd23f','#7dffb0','#ff6b6b','#5ee6ff'],'sobe','balao',temaPontos('#ffd23f2b',38),temaListras('#ffd23f','#7dffb0')]};
+let atual;function tema(escolha='auto'){const k=escolha==='auto'?porData():escolha;try{localStorage.setItem('arcanum_tema',escolha)}catch(e){}if(k===atual)return;atual=k;const r=document.documentElement,v=TEMAS[k],[cena,chao,fio,pend,cores,mov,voa,pad,cap]=TEMA_DEC[k]||TEMA_DEC.padrao;
+document.querySelectorAll('#chuva,.cena,.fio').forEach(e=>e.remove());$('festa').textContent=v?v[1]:'';
+if(v){r.dataset.tema=k;['f','c','l','d','e','tint'].forEach((n,i)=>r.style.setProperty('--'+n,v[i+3]))}else delete r.dataset.tema;
+Object.entries({chao,pad,cap,ic:`url("${temaSvg(cena[1])}")`}).forEach(([n,x])=>r.style.setProperty('--'+n,x));
+const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;e.setAttribute('aria-hidden','true');return e};
+for(const casa of [document.querySelector('header'),$('login')]){const f=el('div','fio'),c=el('div','cena');
+for(let i=0;i<14;i++){const x=el('i',fio);x.style.setProperty('--q',cores[i%cores.length]);if(pend)x.style.background=`url("${temaSvg(pend)}") bottom/contain no-repeat,linear-gradient(#fff6,#fff6) top/2px calc(100% - 14px) no-repeat`;f.append(x)}
+cena.forEach((n,i)=>{const m=el('img',['cristal','fantasma','balao','coracao','pipa','fogo'].includes(n)?'f':'');m.src=temaSvg(n);m.alt='';m.style.height=`calc(${TEMA_SPR[n].split('/').length} * var(--px))`;m.style.animationDelay=`-${i*.7}s`;c.append(m)});casa.append(f,c)}
+const q=el('div');q.id='chuva';for(let i=0;i<28;i++){const img=voa&&i%4===0,s=el(img?'img':'i',mov==='cai'?'':mov);if(img){s.src=temaSvg(voa);s.alt=''}else s.style.background=cores[i%cores.length];
+s.style.cssText+=`;--t:${img?22:4+i%3*2}px;animation-duration:${(mov==='estoura'?2:9)+i%7}s;animation-delay:-${(i*13)%14}s`;if(mov!=='voa')s.style.left=(i*37)%100+'%';if(mov==='voa'||mov==='estoura')s.style.top=5+(i*29)%70+'%';q.append(s)}document.body.append(q)}
 try{tema(localStorage.getItem('arcanum_tema')||'auto')}catch(e){tema()}
 function perfis(user,adm){const eu=user.email.split('@')[0],ref=id=>F.doc(db,'perfis',id);let meu,foto='',todos=[],iniciado=false;
 const erro=e=>$('mm').textContent=$('mp').textContent=e.code==='permission-denied'?'Falta publicar as regras novas no Firebase.':'Não deu certo ('+(e.code||'erro')+').';
