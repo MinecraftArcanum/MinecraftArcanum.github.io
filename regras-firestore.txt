@@ -8,6 +8,15 @@ service cloud.firestore {
     function admin() { return dono() || (logado() && exists(eu()) && get(eu()).data.adm == true); }
     match /dados/conteudo { allow read: if membro(); allow write: if admin(); }
     match /dados/admin { allow read, write: if admin(); }
+    match /perfis/{id} {
+      allow read: if membro();
+      allow create, update: if membro() && request.auth.uid == id
+        && request.resource.data.keys().hasOnly(['u','nome','frase','foto'])
+        && request.auth.token.email == request.resource.data.u + '@arcanum.smp'
+        && request.resource.data.nome.size() <= 24 && request.resource.data.frase.size() <= 120
+        && request.resource.data.foto.size() < 60000;
+      allow delete: if admin();
+    }
     match /membros/{id} {
       allow read: if admin() || (logado() && request.auth.uid == id);
       allow write: if admin();
