@@ -59,6 +59,10 @@ header,#login{position:relative;overflow:hidden}header{padding-top:84px;padding-
 h2::after{content:"";display:inline-block;width:30px;height:30px;margin-left:12px;vertical-align:-4px;background:var(--ic) center/contain no-repeat}
 ::selection{background:var(--ac);color:#000}
 @media(max-width:600px){:root{--px:4px}}@media(prefers-reduced-motion:reduce){#chuva{display:none}.cena img,.fio i{animation:none!important}}
+:root[data-tema=natal] .box,:root[data-tema=natal] .lg{margin-top:20px;padding-top:30px}
+:root[data-tema=natal] .box::before,:root[data-tema=natal] .lg::before{left:-7px;right:-7px;top:-13px;height:36px;filter:drop-shadow(0 4px 3px #0008)}
+:root[data-tema=natal] .cena::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:28px;background:var(--monte)}
+#chuva .floco{animation-name:neve}@keyframes neve{0%{translate:0 -40px}25%{translate:20px 25vh}50%{translate:-14px 55vh}75%{translate:18px 82vh}100%{translate:0 110vh;rotate:220deg}}
 .av{width:96px;height:96px;object-fit:cover;border:3px solid var(--ac);background:var(--line);display:grid;place-items:center;font:700 2.4rem "Pixelify Sans",monospace}
 .gente{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.gente .box{display:grid;justify-items:center;text-align:center;overflow-wrap:anywhere}.gente p{margin:4px 0}
 #barra{position:sticky;bottom:0;background:var(--pan);border-top:3px solid var(--line);padding:10px 18px;text-align:center;z-index:6}</style></head><body><template id="marca"><div id="login"><div class="lg"><h1><img id="llogo" alt="Arcanum SMP"></h1><label>Login<input id="u" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Senha<input id="p" type="text" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><label><input type="checkbox" id="keep">Manter conectado</label><p id="erro" role="alert"></p><button type="button" class="btn" id="ok">Entrar</button><div id="imp" hidden=""><label>Login de admin antigo<input id="iu" autocapitalize="none"></label><label>Senha antiga<input id="is" autocapitalize="none"></label><button type="button" class="btn" id="ib">Importar dados</button></div><p>Sem acesso? <a href="https://discord.gg/3E3dbBscG" target="_blank" rel="noopener">Peça no Discord</a>.</p></div></div>
@@ -159,10 +163,18 @@ const temaSvg=n=>{const l=TEMA_SPR[n].split('/');let q='';l.forEach((t,y)=>[...t
 const temaPontos=(c,t)=>`radial-gradient(${c} 2px,transparent 3px) 0 0/${t}px ${t}px,radial-gradient(${c} 1px,transparent 2px) ${t/2}px ${t/3}px/${t}px ${t}px`,
 temaBaba=c=>`radial-gradient(circle at 9px 0,${c} 9px,transparent 10px) 0 0/18px 12px repeat-x`,
 temaListras=(a,b)=>`repeating-linear-gradient(90deg,${a} 0 12px,${b} 12px 24px) top/100% 6px no-repeat`;
+const NEVE_TOPO='M0 12C10 3 26 2 38 9C50 0 74-1 88 8C100 3 116 2 128 10C142 0 168 1 180 9C194 3 212 2 222 9C228 6 236 8 240 12';
+const svgUrl=(vb,corpo)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" preserveAspectRatio="none">${corpo}</svg>`)+'")';
+const brilho=(x,y)=>`<path fill="#8cc2ff" d="M${x} ${y-4}l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>`;
+const neve=(base,gelo='')=>svgUrl('0 0 240 36',`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#b4d3ff"/></linearGradient>${gelo}<path fill="url(#g)" d="${NEVE_TOPO}${base}"/><path fill="none" stroke="#c6defd" stroke-width="2" stroke-linecap="round" d="M9 13q14 5 28 0M57 12q18 6 34-1M142 13q19 6 38 0M196 12q10 4 20 0"/>${brilho(30,11)}${brilho(104,13)}${brilho(166,9)}`);
+const NEVE_CAIXA=neve('V18C234 18 232 16 226 17S221 28 215 28S211 18 204 17S186 23 172 21S157 17 152 18S147 33 140 33S135 19 128 18S108 22 96 21S81 17 76 18S71 25 66 25S61 18 55 17S34 22 20 21S8 18 0 18Z',
+'<path fill="#cfe8ff" opacity=".85" d="M35 17l3 15 3-14zM43 18l2 8 2-8zM110 18l3 17 3-16zM189 18l3 13 3-13zM198 18l2 7 2-7z"/>')+' 0 0/240px 36px repeat-x';
+const NEVE_CHAO=neve('V36H0Z')+' 0 0/240px 100% repeat-x';
+const FLOCO=svgUrl('0 0 24 24','<g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">'+[0,60,120].map(a=>`<path transform="rotate(${a} 12 12)" d="M12 2v20M9 3l3 3 3-3M9 21l3-3 3 3"/>`).join('')+'</g>');
 /* cena, chão, enfeite, pendente, cores, movimento, sprite que voa, fundo, topo das caixas */
 const TEMA_DEC={
 padrao:[['cristal','cristal','cristal','cristal','cristal'],'#2a1650','luz','',['#d27bff','#56c8ff'],'sobe','cristal',temaPontos('#d27bff22',56),temaListras('#d27bff','#56c8ff')],
-natal:[['arvore','presente','boneco','presente','arvore'],'#eef6ff','luz','',['#ff4d4d','#ffd36b','#4dff88','#5ee6ff'],'cai','',temaPontos('#ffffff2b',48),temaBaba('#eef6ff')],
+natal:[['arvore','presente','boneco','presente','arvore'],'#eef6ff','luz','',['#ff4d4d','#ffd36b','#4dff88','#5ee6ff'],'neve','','radial-gradient(ellipse at 50% 0%,#4a8f6c3d,#0000 65%) fixed',NEVE_CAIXA],
 anonovo:[['fogo','taca','fogo','taca','fogo'],'#34447a','luz','',['#ffd75e','#fff','#8fd3ff'],'estoura','fogo',temaPontos('#ffd75e26',40),temaListras('#ffd75e','#fff')],
 carnaval:[['pandeiro','mascara','pandeiro','mascara','pandeiro'],'#6a2f93','flag','',['#ffcf3f','#3ff0c5','#ff4fa3','#4f9dff'],'cai','mascara',temaPontos('#3ff0c526',34),temaListras('#ffcf3f','#3ff0c5')],
 pascoa:[['flor','ovo','coelho','ovo','flor'],'#4c9a5b','pend','ovo',['#ffb3d1','#a8f0c0','#ffe58a'],'cai','flor',temaPontos('#ffb3d126',52),temaBaba('#a8f0c0')],
@@ -173,13 +185,14 @@ criancas:[['balao','pipa','presente','pipa','balao'],'#3fae5a','flag','',['#ffd2
 let atual;function tema(escolha='auto'){const k=escolha==='auto'?porData():escolha;try{localStorage.setItem('arcanum_tema',escolha)}catch(e){}if(k===atual)return;atual=k;const r=document.documentElement,v=TEMAS[k],[cena,chao,fio,pend,cores,mov,voa,pad,cap]=TEMA_DEC[k]||TEMA_DEC.padrao;
 document.querySelectorAll('#chuva,.cena,.fio').forEach(e=>e.remove());$('festa').textContent=v?v[1]:'';
 if(v){r.dataset.tema=k;['f','c','l','d','e','tint'].forEach((n,i)=>r.style.setProperty('--'+n,v[i+3]))}else delete r.dataset.tema;
-Object.entries({chao,pad,cap,ic:`url("${temaSvg(cena[1])}")`}).forEach(([n,x])=>r.style.setProperty('--'+n,x));
+Object.entries({monte:NEVE_CHAO,chao,pad,cap,ic:`url("${temaSvg(cena[1])}")`}).forEach(([n,x])=>r.style.setProperty('--'+n,x));
 const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;e.setAttribute('aria-hidden','true');return e};
 for(const casa of [document.querySelector('header'),$('login')]){const f=el('div','fio'),c=el('div','cena');
 for(let i=0;i<14;i++){const x=el('i',fio);x.style.setProperty('--q',cores[i%cores.length]);if(pend)x.style.background=`url("${temaSvg(pend)}") bottom/contain no-repeat,linear-gradient(#fff6,#fff6) top/2px calc(100% - 14px) no-repeat`;f.append(x)}
 cena.forEach((n,i)=>{const m=el('img',['cristal','fantasma','balao','coracao','pipa','fogo'].includes(n)?'f':'');m.src=temaSvg(n);m.alt='';m.style.height=`calc(${TEMA_SPR[n].split('/').length} * var(--px))`;m.style.animationDelay=`-${i*.7}s`;c.append(m)});casa.append(f,c)}
-const q=el('div');q.id='chuva';for(let i=0;i<28;i++){const img=voa&&i%4===0,s=el(img?'img':'i',mov==='cai'?'':mov);if(img){s.src=temaSvg(voa);s.alt=''}else s.style.background=cores[i%cores.length];
-s.style.cssText+=`;--t:${img?22:4+i%3*2}px;animation-duration:${(mov==='estoura'?2:9)+i%7}s;animation-delay:-${(i*13)%14}s`;if(mov!=='voa')s.style.left=(i*37)%100+'%';if(mov==='voa'||mov==='estoura')s.style.top=5+(i*29)%70+'%';q.append(s)}document.body.append(q)}
+const q=el('div');q.id='chuva';for(let i=0;i<28&&mov!=='neve';i++){const img=voa&&i%4===0,s=el(img?'img':'i',mov==='cai'?'':mov);if(img){s.src=temaSvg(voa);s.alt=''}else s.style.background=cores[i%cores.length];
+s.style.cssText+=`;--t:${img?22:4+i%3*2}px;animation-duration:${(mov==='estoura'?2:9)+i%7}s;animation-delay:-${(i*13)%14}s`;if(mov!=='voa')s.style.left=(i*37)%100+'%';if(mov==='voa'||mov==='estoura')s.style.top=5+(i*29)%70+'%';q.append(s)}
+for(let i=0;i<75&&mov==='neve';i++){const g=i%6===0,t=g?13+i%4*4:3+i%5,s=el('i','floco');s.style.cssText=`--t:${t}px;left:${(i*37)%100}%;opacity:${g?.95:.35+(i%5)*.13};animation-duration:${(g?11:14)+i%9}s;animation-delay:-${(i*7.3)%22}s`;s.style.background=g?FLOCO+' center/contain no-repeat':'radial-gradient(circle,#fff 35%,#fff0 72%)';q.append(s)}document.body.append(q)}
 try{tema(localStorage.getItem('arcanum_tema')||'auto')}catch(e){tema()}
 function perfis(user,adm){const eu=user.email.split('@')[0],ref=id=>F.doc(db,'perfis',id);let meu,foto='',todos=[],iniciado=false;
 const erro=e=>$('mm').textContent=$('mp').textContent=e.code==='permission-denied'?'Falta publicar as regras novas no Firebase.':'Não deu certo ('+(e.code||'erro')+').';
